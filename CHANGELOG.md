@@ -5,6 +5,28 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.3] - 2027-01-01
+
+### Fixed
+
+- fix: stop one failed note from blocking the others (e929490)
+- fix: use the provider's week when choosing a weekly note's creation day (68d8496)
+- fix: find existing notes before trying to create them again (b6844cb)
+- (5b12c8a)
+
+### Other
+
+- chore(deps-dev): bump the dev-dependencies group with 6 updates (7383f55)
+- (f02cbab)
+- chore(deps-dev): bump cross-spawn from 7.0.6 to 7.1.2 (d0ae734)
+- (a50cb51)
+- chore(deps-dev): bump the dev-dependencies group with 6 updates (eb17af9)
+- (3c59a68)
+- chore(deps-dev): bump ws from 8.22.0 to 8.23.4 (caff19b)
+- (f4a0e39)
+- chore: bump js-yaml (980cba9)
+- (7b8850b)
+
 ## [1.4.2] - 2026-11-16
 
 ### Fixed
@@ -16,6 +38,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - chore: bump moment, obsidian and eslint-plugin-obsidianmd (b8bd45e)
 - (b5e9b74)
+- [skip ci] Update version to v1.4.2 (1f18751)
 
 ## [1.4.1] - 2026-11-16
 
