@@ -1,7 +1,10 @@
 import { App, SettingDefinitionGroup, SettingDefinitionItem } from 'obsidian';
+import { WeeklyNote } from 'obsidian-periodic-notes-provider';
 import AutoTasks from '../..';
 import { DEFAULT_SETTINGS, ISettings } from '../../settings';
 import AutoPeriodicNotesSettingsTab from '../../settings/tab';
+
+jest.mock('obsidian-periodic-notes-provider');
 
 /**
  * Resolves a `visible` predicate, which may be absent, a boolean or a function.
@@ -54,6 +57,7 @@ describe('settings tab', () => {
   let sut: AutoPeriodicNotesSettingsTab;
 
   beforeEach(() => {
+    (WeeklyNote.prototype.getUnit as jest.Mock).mockReturnValue('week');
     app = {
       plugins: {
         plugins: {},

@@ -2,6 +2,7 @@ import { App, Notice, TFile, Workspace, WorkspaceLeaf } from 'obsidian';
 import {
   DailyNote,
   MonthlyNote,
+  PeriodicNote,
   QuarterlyNote,
   WeeklyNote,
   YearlyNote,
@@ -220,6 +221,58 @@ describe('Notes Provider', () => {
     expect(mockDailyIsPresent).toHaveBeenCalled();
     expect(mockDailyCreate).toHaveBeenCalled();
     expect(Notice).toHaveBeenCalledWith(`Today's daily note has been created.`, 5000);
+  });
+
+  describe('when a note fails', () => {
+    // The mocked note types all share one inherited create function, so results
+    // are queued in the order that the notes are created: monthly, then daily
+    const queueCheck = (reason: unknown) =>
+      (PeriodicNote.prototype.create as jest.Mock)
+        .mockRejectedValueOnce(reason)
+        .mockResolvedValueOnce(new TFile());
+
+    beforeEach(() => {
+      jest.spyOn(console, 'error').mockImplementation(() => {});
+
+      for (const periodicity of ['monthly', 'daily'] as const) {
+        settings[periodicity].available = true;
+        settings[periodicity].enabled = true;
+      }
+    });
+
+    it('still creates the notes that follow it', async () => {
+      queueCheck(new Error('Failed'));
+
+      await sut.checkAndCreateNotes(settings);
+
+      expect(Notice).not.toHaveBeenCalledWith(`Today's monthly note has been created.`, 5000);
+      expect(Notice).toHaveBeenCalledWith(`Today's daily note has been created.`, 5000);
+    });
+
+    it('shows which note failed, and why, only once', async () => {
+      const message =
+        "Auto Periodic Notes had a problem with your monthly note: Failed to create month note '2026-12'";
+      queueCheck(new Error("Failed to create month note '2026-12'"));
+      queueCheck(new Error("Failed to create month note '2026-12'"));
+
+      await sut.checkAndCreateNotes(settings);
+      await sut.checkAndCreateNotes(settings);
+
+      const notices = (Notice as jest.Mock).mock.calls.filter(([text]) => text === message);
+      expect(notices.length).toBe(1);
+      expect(console.error).toHaveBeenCalledTimes(2);
+    });
+
+    it('shows failures that are not errors', async () => {
+      queueCheck('no space left');
+
+      await sut.checkAndCreateNotes(settings);
+
+      expect(Notice).toHaveBeenCalledWith(
+        'Auto Periodic Notes had a problem with your monthly note: no space left',
+        10000
+      );
+    });
   });
 
   it('does not create a monthly note set to the last day until that day arrives', async () => {
