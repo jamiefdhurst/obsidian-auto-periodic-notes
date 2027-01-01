@@ -60,7 +60,7 @@ This changes only _when_ the note is created, never which note it is or how it i
 
 Each option shows the date it lands on for the current period, so you can see all three side by side before choosing - for example "Last weekday of the month (Mon 31 Aug)".
 
-Weekly notes follow your vault's configured week start, so with a week running Monday to Sunday, "first day" is Monday, "last weekday" is Friday and "last day" is Sunday.
+Weekly notes follow your vault's configured week start, so with a week running Monday to Sunday, "first day" is Monday, "last weekday" is Friday and "last day" is Sunday. If your weekly format uses ISO weeks, such as `GGGG-[W]WW`, the week always runs Monday to Sunday.
 
 Daily notes do not have this setting, since it would have no effect.
 

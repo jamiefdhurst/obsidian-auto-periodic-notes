@@ -1,5 +1,6 @@
 import type { Moment } from 'moment';
 import { moment } from 'obsidian';
+import { WeeklyNote } from 'obsidian-periodic-notes-provider';
 import { periodicityUnits } from '../constants';
 import type { ICreateOn, IPeriodicity } from '../settings';
 
@@ -8,9 +9,9 @@ const SATURDAY: number = 6;
 
 /**
  * Resolves the day within the current period on which the note should be
- * created. Weekly periods follow the vault's configured week start, because
- * `startOf`/`endOf` use the same moment locale that the notes provider uses to
- * decide which week a note belongs to.
+ * created. Weekly periods use the same week as the notes provider, which is the
+ * ISO week if the note's format uses one, or the vault's configured week start
+ * otherwise.
  *
  * @param periodicity - The note type being scheduled
  * @param createOn - Which day of the period was configured
@@ -22,7 +23,8 @@ export function getCreationDate(
   createOn: ICreateOn,
   now: Moment
 ): Moment {
-  const unit = periodicityUnits[periodicity];
+  const unit =
+    periodicity === 'weekly' ? new WeeklyNote().getUnit() : periodicityUnits[periodicity];
 
   if (createOn === 'last-day' || createOn === 'last-weekday') {
     const date: Moment = now.clone().endOf(unit).startOf('day');

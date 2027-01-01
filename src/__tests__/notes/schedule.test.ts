@@ -1,12 +1,22 @@
 import { moment } from 'obsidian';
+import { WeeklyNote } from 'obsidian-periodic-notes-provider';
 import { getCreationDate, isCreationDue } from '../../notes/schedule';
 import type { ICreateOn, IPeriodicity } from '../../settings';
 
 jest.mock('obsidian');
+jest.mock('obsidian-periodic-notes-provider');
 
 const at = (date: string) => moment(date);
 
+const mockWeeklyGetUnit = WeeklyNote.prototype.getUnit as jest.MockedFunction<
+  typeof WeeklyNote.prototype.getUnit
+>;
+
 describe('Notes Schedule', () => {
+  beforeEach(() => {
+    mockWeeklyGetUnit.mockReturnValue('week');
+  });
+
   afterEach(() => {
     jest.restoreAllMocks();
   });
@@ -63,6 +73,23 @@ describe('Notes Schedule', () => {
       );
       expect(getCreationDate('weekly', 'last-day', now).format('dddd YYYY-MM-DD')).toBe(
         'Saturday 2026-08-22'
+      );
+    });
+
+    it('resolves weekly notes against the ISO week when their format uses one', () => {
+      mockWeeklyGetUnit.mockReturnValue('isoWeek');
+
+      // The same Wednesday and Sunday week start, but ISO weeks start on a Monday
+      const now = at('2026-08-19').locale('en');
+
+      expect(getCreationDate('weekly', 'first-day', now).format('dddd YYYY-MM-DD')).toBe(
+        'Monday 2026-08-17'
+      );
+      expect(getCreationDate('weekly', 'last-weekday', now).format('dddd YYYY-MM-DD')).toBe(
+        'Friday 2026-08-21'
+      );
+      expect(getCreationDate('weekly', 'last-day', now).format('dddd YYYY-MM-DD')).toBe(
+        'Sunday 2026-08-23'
       );
     });
 
