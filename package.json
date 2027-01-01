@@ -44,7 +44,7 @@
     "typescript-eslint": "^8.79.0"
   },
   "dependencies": {
-    "obsidian-periodic-notes-provider": "^2.1.0"
+    "obsidian-periodic-notes-provider": "^2.2.0"
   },
   "nano-staged": {
     "*.ts": [
