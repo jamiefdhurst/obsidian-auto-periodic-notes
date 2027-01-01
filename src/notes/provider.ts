@@ -1,7 +1,7 @@
 import { moment, Notice, type TFile, type WorkspaceLeaf, type App } from 'obsidian';
 import { IDailySettings, IPeriodicity, IPeriodicitySettings, ISettings } from '../settings';
 import { ObsidianWorkspace } from '../types';
-import debug from '../log';
+import debug, { error } from '../log';
 import {
   DailyNote,
   MonthlyNote,
@@ -20,6 +20,7 @@ export default class NotesProvider {
   private workspace: ObsidianWorkspace;
   private workspaceLeaves: Record<string, WorkspaceLeaf[]> = {};
   private app: App;
+  private reportedFailures: Set<string> = new Set();
 
   constructor(workspace: ObsidianWorkspace, app: App, waitTimeout?: number) {
     this.workspace = workspace;
@@ -31,41 +32,39 @@ export default class NotesProvider {
     debug('Checking if any new notes need to be created');
     this.workspaceLeaves = {};
 
-    await this.checkAndCreateSingleNote(
-      settings.yearly,
-      new YearlyNote(),
-      'yearly',
-      settings.alwaysOpen,
-      settings.processTemplater
-    );
-    await this.checkAndCreateSingleNote(
-      settings.quarterly,
-      new QuarterlyNote(),
-      'quarterly',
-      settings.alwaysOpen,
-      settings.processTemplater
-    );
-    await this.checkAndCreateSingleNote(
-      settings.monthly,
-      new MonthlyNote(),
-      'monthly',
-      settings.alwaysOpen,
-      settings.processTemplater
-    );
-    await this.checkAndCreateSingleNote(
-      settings.weekly,
-      new WeeklyNote(),
-      'weekly',
-      settings.alwaysOpen,
-      settings.processTemplater
-    );
-    await this.checkAndCreateSingleNote(
-      settings.daily,
-      new DailyNote(),
-      'daily',
-      settings.alwaysOpen,
-      settings.processTemplater
-    );
+    const notes: [IPeriodicity, PeriodicNote][] = [
+      ['yearly', new YearlyNote()],
+      ['quarterly', new QuarterlyNote()],
+      ['monthly', new MonthlyNote()],
+      ['weekly', new WeeklyNote()],
+      ['daily', new DailyNote()],
+    ];
+    for (const [term, cls] of notes) {
+      try {
+        await this.checkAndCreateSingleNote(
+          settings[term],
+          cls,
+          term,
+          settings.alwaysOpen,
+          settings.processTemplater
+        );
+      } catch (err) {
+        // Carry on, so that one note failing does not stop the others
+        this.reportFailure(term, err);
+      }
+    }
+  }
+
+  private reportFailure(term: IPeriodicity, err: unknown): void {
+    const reason = err instanceof Error ? err.message : String(err);
+    const message = `Auto Periodic Notes had a problem with your ${term} note: ${reason}`;
+    error(message);
+
+    // The same failure is likely to repeat on every check, so only show it once
+    if (!this.reportedFailures.has(message)) {
+      this.reportedFailures.add(message);
+      new Notice(message, 10000);
+    }
   }
 
   private async checkAndCreateSingleNote(
